@@ -5,7 +5,7 @@ OBJS = $(SRCS:.c=.o)
 BIN_DIR = bin
 TARGETS = $(BIN_DIR)/server $(BIN_DIR)/client
 
-.PHONY: all clean run debug build
+.PHONY: all clean run debug build test
 
 $(BIN_DIR):
 	mkdir -p $(BIN_DIR)
@@ -29,4 +29,9 @@ run: build
 
 debug: build
 	echo "Server and client built with debug symbols."
+
+# Starts both programs and types into them through pipes (Python 3,
+# standard library only).
+test: all
+	python3 tests/test_chat.py -v
 
