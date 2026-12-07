@@ -1,28 +1,38 @@
 #include "./headers/socket/socket_utils.h"
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+// Takes turns with the client: read its message, then send the line typed
+// here. Typing "exit" ends the chat on both sides.
 void func(int connfd) {
   char buff[MAX];
-  int n;
 
-  // Infinite loop for chat
-  while (1) {
-    bzero(buff, MAX);
-
+  for (;;) {
     // Read message from client
-    read(connfd, buff, sizeof(buff));
+    int r = recv_message(connfd, buff);
+    if (r == 0) {
+      printf("Client closed the connection.\n");
+      break;
+    }
+    if (r < 0) {
+      perror("Read from client failed");
+      break;
+    }
     printf("From client: %s\t To client: ", buff);
 
-    // Clear buffer and get server response
-    bzero(buff, MAX);
-    n = 0;
-    while ((buff[n++] = getchar()) != '\n')
-      ;
+    // Get server response
+    if (read_line(stdin, buff, MAX) < 0) {
+      printf("\nEnd of input, closing.\n");
+      break;
+    }
 
     // Send response to client
-    write(connfd, buff, sizeof(buff));
+    if (send_message(connfd, buff) != 0) {
+      perror("Write to client failed");
+      break;
+    }
 
     // Exit condition
     if (strncmp("exit", buff, 4) == 0) {
@@ -32,10 +42,14 @@ void func(int connfd) {
   }
 }
 
-int main() {
+int main(void) {
   int sockfd, connfd;
   struct sockaddr_in cli;
   socklen_t len = sizeof(cli);
+
+  // A write to a client that has gone raises SIGPIPE, which would end the
+  // program without a message; ignored, write() returns an error instead
+  signal(SIGPIPE, SIG_IGN);
 
   // Setup server socket
   sockfd = setup_server_socket();
