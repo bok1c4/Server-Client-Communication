@@ -16,5 +16,7 @@ jobs:
         with:
           persist-credentials: false
       # The Makefile builds with clang, which the runner image provides.
-      - run: make all
+      - run: make
       - run: make test
+      # Again with AddressSanitizer and UBSan.
+      - run: make test-sanitize
