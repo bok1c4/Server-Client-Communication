@@ -1,6 +1,8 @@
 # Server-Client-Communication
 
-[![ci](https://github.com/bok1c4/Server-Client-Communication/actions/workflows/ci.yml/badge.svg)](https://github.com/bok1c4/Server-Client-Communication/actions/workflows/ci.yml)
+A server and a client in C taking turns over one TCP socket: step one of a plan to message across networks.
+
+`systems` · `C` `TCP` · [![ci](https://github.com/bok1c4/Server-Client-Communication/actions/workflows/ci.yml/badge.svg)](https://github.com/bok1c4/Server-Client-Communication/actions/workflows/ci.yml) · [bok1c4.com](https://bok1c4.com/#work)
 
 ## What it is
 
